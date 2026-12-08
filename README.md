@@ -16,19 +16,77 @@ AI client ──stdio MCP──▶ Node server ──WebSocket 127.0.0.1──�
 
 Status: **v0.1** works on After Effects 2027 (macOS). Windows paths and a signed ZXP are planned.
 
-## Install
-```bash
-npm install
-npm run install-panel     # symlinks panel/ into the user CEP extensions folder; undo with uninstall-panel
-```
-Restart After Effects, then open **Window ▸ Extensions ▸ AE MCP Bridge**. CEP debug mode must be on
-for unsigned panels (`defaults write com.adobe.CSXS.12 PlayerDebugMode 1`; also 11, 13, 14).
+## Getting started (macOS)
 
-## Connect an AI client
+**1. Install the panel**
+```bash
+git clone https://github.com/yamaniac/aftereffects-mcp.git
+cd aftereffects-mcp
+npm install
+npm run install-panel
+```
+This links `panel/` into `~/Library/Application Support/Adobe/CEP/extensions`. Undo it any time with `npm run uninstall-panel`.
+
+**2. Allow unsigned panels** (once). Adobe only loads unsigned CEP panels in debug mode:
+```bash
+for v in 11 12 13 14; do defaults write com.adobe.CSXS.$v PlayerDebugMode 1; done
+```
+
+**3. Open the panel.** Restart After Effects, then choose **Window ▸ Extensions ▸ AE MCP Bridge**. Dock it somewhere you can see it.
+
+**4. Connect your AI client.** For Claude Code:
+```bash
+claude mcp add --scope user aftereffects -- node /absolute/path/to/aftereffects-mcp/server/index.js
+```
+For Claude Desktop, Cursor or any other MCP client, add this to its config:
 ```json
 { "mcpServers": { "aftereffects": { "command": "node", "args": ["/absolute/path/to/aftereffects-mcp/server/index.js"] } } }
 ```
-Only one server instance can own the bridge port (47821) at a time.
+Start a **new** session after adding it, because clients only load tools at startup. In Claude Code, run `/mcp` to check it shows as connected.
+
+## Using it
+
+1. Keep After Effects open with the panel visible.
+2. Ask your AI in plain language. For example:
+   - "List the comps in my project."
+   - "Create a 1920x1080, 25 fps comp called Title, 10 seconds long, with a black background."
+   - "Add a text layer saying CHAPTER 1 in Bebas Neue 200 pt, off-white, centred."
+   - "Animate the position of the DOT layer from x=100 to x=1100 over 2 seconds with easy ease."
+   - "Add a Gaussian Blur of 20 to the background layer."
+   - "Import /path/to/photo.jpg and add it to the comp."
+   - "Queue this comp for render to /path/to/out.mov."
+3. Watch the panel while it works.
+
+**Reading the panel**
+
+| Light | Meaning |
+|---|---|
+| Grey, **OFFLINE** | Not connected |
+| Orange, **LINKED** | Connected and idle |
+| Spinning ring, **WORKING** | After Effects is running a command |
+| Red, **ERROR** | The last command failed (clears after a moment) |
+| **TX / RX / ER** | A command went out / a result came back / a command failed |
+
+A glowing packet travels AI client → Bridge → After Effects for each command and returns with the result. The log lists every command with its time and latency.
+
+**Staying in control**
+- **Undo:** every AI action is a single undo step. Press Cmd+Z to revert it.
+- **Pause commands:** the switch at the bottom of the panel rejects everything until you turn it back off.
+- **Save yourself:** none of the built-in tools save or close your project (only the raw-script tool could), so save as usual.
+- **No raw scripting:** set `AE_MCP_DISABLE_RAW=1` in the server's environment to remove the `ae_run_script` tool.
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| Panel is missing from Window ▸ Extensions | Run step 2, check `npm run install-panel` printed a link, then restart After Effects fully. |
+| "After Effects panel not connected" | Open the panel (Window ▸ Extensions ▸ AE MCP Bridge). It reconnects by itself within a couple of seconds. |
+| "port 47821 is in use" | Another AI session already runs this server. Only one at a time can hold the bridge. Close the other session. |
+| Tools don't appear in the AI client | Start a new session after registering the server, and check the path in the config is absolute. |
+| Panel stuck on "Waiting for bridge" | The server isn't running. Your AI client starts it, so open a session that has `aftereffects` registered. |
+| Wrong font or colour | Fonts must be installed on your machine. Colours are hex like `#ff4d00`. |
+
+Windows is not supported yet (the session-file path and installer are macOS-only).
 
 ## Tools
 | Tool | What it does |
