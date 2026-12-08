@@ -15,6 +15,10 @@ export function startBridge() {
   writeFileSync(sessionFile, JSON.stringify({ token, port: PORT }), { mode: 0o600 });
 
   const wss = new WebSocketServer({ host: "127.0.0.1", port: PORT });
+  wss.on("error", (e) => {
+    console.error(e.code === "EADDRINUSE" ? `aftereffects-mcp: port ${PORT} is in use (another bridge or MCP server is already running)` : `aftereffects-mcp: ${e.message}`);
+    process.exit(1);
+  });
   let panel = null;
   let seq = 0;
   let clientCount = 0; // MCP clients attached (set by the MCP server layer in Phase 1)

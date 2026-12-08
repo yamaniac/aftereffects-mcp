@@ -10,8 +10,7 @@
   };
   var links = [["ai", "bridge"], ["bridge", "ae"]];
   var packets = [], ripples = [], energy = 0, t = 0, last = 0, bootSweep = -1;
-  var N_BARS = 32, phase = [];
-  for (var i = 0; i < N_BARS; i++) phase.push(Math.random() * 6.28);
+  var trace = [], acc = 0, tt = 0, ind = { tx: 0, rx: 0, er: 0 };
 
   function size() {
     dpr = window.devicePixelRatio || 1;
@@ -25,7 +24,7 @@
   size();
 
   function nx(n) { return nodes[n].fx * W; }
-  function ny() { return H * 0.40; }
+  function ny() { return H * 0.34; }
   function live(n) { return nodes[n].state !== "off"; }
 
   function setNode(name, state) {
@@ -38,7 +37,7 @@
   function sendChain(chain, color) {
     var d = 0;
     chain.forEach(function (h) {
-      packets.push({ a: h[0], b: h[1], p: -d * 1.9, color: color || C.or });
+      packets.push({ a: h[0], b: h[1], p: -d * 1.9, color: color || C.or, ind: color === C.err ? "er" : (h[0] === "ai" || h[0] === "bridge" && h[1] === "ae" ? "tx" : "rx") });
       d += 0.34;
     });
   }
@@ -95,6 +94,7 @@
     for (var i = packets.length - 1; i >= 0; i--) {
       var k = packets[i]; k.p += dt * 2.1;
       if (k.p < 0) continue;
+      if (!k.lit) { k.lit = true; ind[k.ind] = 1; }
       if (k.p >= 1) { ripples.push({ n: k.b, r: 0, c: k.color }); energy = Math.min(1, energy + 0.35); packets.splice(i, 1); continue; }
       var dir = nx(k.b) > nx(k.a) ? 1 : -1;
       var x1 = nx(k.a) + 24 * dir, x2 = nx(k.b) - 24 * dir, y = ny();
@@ -117,19 +117,50 @@
     }
   }
 
-  function drawMeter(dt) {
-    var y0 = H - 14, bw = (W - 24) / N_BARS, any = live("bridge");
-    energy = Math.max(0, energy - dt * 0.55);
-    for (var i = 0; i < N_BARS; i++) {
-      var wave = 0.5 + 0.5 * Math.sin(t * 7 + phase[i] + i * 0.4);
-      var idle = any ? 0.06 + 0.05 * Math.sin(t * 1.2 + i * 0.5) : 0.02;
-      var lvl = Math.min(1, idle + energy * (0.35 + 0.65 * wave));
-      var h = 3 + lvl * 24, x = 12 + i * bw;
-      var sweep = bootSweep >= 0 && Math.abs(i / N_BARS - bootSweep) < 0.06;
-      g.fillStyle = sweep ? "#fff" : (lvl > 0.2 ? C.or : (any ? "#5a5a5a" : C.edge));
-      g.fillRect(x, y0 - h, Math.max(2, bw - 3), h);
+  // Signal trace: a flat scope line that scrolls left and bursts when packets land.
+  function drawTrace(dt) {
+    var x0 = 54, x1 = W - 12, y0 = H - 22, amp = 11, step = 2, cols = Math.max(10, Math.floor((x1 - x0) / step));
+    var any = live("bridge");
+    energy = Math.max(0, energy - dt * 0.7);
+    acc += dt;
+    while (acc > 0.016) {
+      acc -= 0.016; tt += 0.016;
+      var v = any ? 0.025 * Math.sin(tt * 2.2) : 0;
+      v += energy * Math.sin(tt * 61) * (0.55 + 0.45 * Math.sin(tt * 17));
+      trace.push(v);
     }
-    if (bootSweep >= 0) { bootSweep += dt * 1.1; if (bootSweep > 1.1) bootSweep = -1; }
+    while (trace.length > cols) trace.shift();
+    // indicators
+    var rows = [["TX", "tx", C.or], ["RX", "rx", C.txt], ["ER", "er", C.err]];
+    for (var r = 0; r < 3; r++) {
+      var ry = H - 31 + r * 9, on = ind[rows[r][1]];
+      ind[rows[r][1]] = Math.max(0, on - dt * 2.2);
+      g.fillStyle = on > 0.05 ? hex(rows[r][2], 0.35 + 0.65 * on) : C.edge;
+      g.beginPath(); g.arc(16, ry, 2.6, 0, 6.283); g.fill();
+      if (on > 0.3) { g.shadowColor = rows[r][2]; g.shadowBlur = 8; g.fill(); g.shadowBlur = 0; }
+      g.fillStyle = on > 0.05 ? C.sub : C.mute; g.font = "8px 'JetBrains Mono',Menlo,monospace";
+      g.textAlign = "left"; g.textBaseline = "middle"; g.fillText(rows[r][0], 26, ry + 0.5);
+    }
+    // baseline + trace
+    g.strokeStyle = C.edge; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y0 + 0.5); g.lineTo(x1, y0 + 0.5); g.stroke();
+    var off = x1 - trace.length * step;
+    for (var i = 1; i < trace.length; i++) {
+      var m = Math.max(Math.abs(trace[i]), Math.abs(trace[i - 1]));
+      g.strokeStyle = m > 0.08 ? C.or : (any ? "#7a7a7a" : C.edge);
+      g.lineWidth = m > 0.08 ? 1.6 : 1;
+      g.beginPath(); g.moveTo(off + (i - 1) * step, y0 - trace[i - 1] * amp); g.lineTo(off + i * step, y0 - trace[i] * amp); g.stroke();
+    }
+    if (any) {                                     // live cursor dot at the head
+      var hv = trace.length ? trace[trace.length - 1] : 0;
+      g.fillStyle = Math.abs(hv) > 0.08 ? C.or : C.txt; g.beginPath(); g.arc(x1, y0 - hv * amp, 2.2, 0, 6.283); g.fill();
+    }
+    if (bootSweep >= 0) {                          // boot scan line
+      var sx = x0 + bootSweep * (x1 - x0);
+      var sg = g.createLinearGradient(sx - 40, 0, sx, 0); sg.addColorStop(0, "rgba(255,77,0,0)"); sg.addColorStop(1, "rgba(255,77,0,0.5)");
+      g.fillStyle = sg; g.fillRect(sx - 40, y0 - 16, 40, 32);
+      g.fillStyle = "#fff"; g.fillRect(sx - 1, y0 - 16, 2, 32);
+      bootSweep += dt * 1.1; if (bootSweep > 1.1) bootSweep = -1;
+    }
   }
 
   function hex(c, a) {
@@ -145,7 +176,7 @@
     for (var gx = 10; gx < W; gx += 16) for (var gy = 10; gy < H; gy += 16) g.fillRect(gx, gy, 1, 1);
     drawLinks(); drawRipples(dt);
     ["ai", "bridge", "ae"].forEach(drawNode);
-    drawPackets(dt); drawMeter(dt);
+    drawPackets(dt); drawTrace(dt);
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);

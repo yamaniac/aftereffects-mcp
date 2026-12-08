@@ -1,17 +1,22 @@
 {
   "name": "aftereffects-mcp",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "MCP bridge for Adobe After Effects with a native docked panel (CEP) instead of a polling script",
   "type": "module",
   "private": true,
+  "bin": { "aftereffects-mcp": "server/index.js" },
   "scripts": {
+    "start": "node server/index.js",
+    "smoke": "node scripts/smoke.js",
     "bridge": "node server/bridge.js",
     "spike": "node scripts/spike.js",
     "install-panel": "node scripts/install-panel.js",
     "uninstall-panel": "node scripts/install-panel.js --remove"
   },
   "dependencies": {
-    "ws": "^8.18.0"
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "ws": "^8.18.0",
+    "zod": "^4.6.7"
   },
   "license": "MIT"
 }

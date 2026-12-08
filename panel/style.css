@@ -13,7 +13,7 @@ header{display:flex;justify-content:space-between;align-items:center}
 .pill.on .led{background:var(--or);box-shadow:0 0 8px var(--or);animation:beat 1.6s ease-in-out infinite}
 .pill.err .led{background:var(--err);box-shadow:0 0 8px var(--err)}
 @keyframes beat{50%{opacity:.45}}
-#stage{width:100%;height:150px;flex:none;border:1px solid var(--edge);background:var(--panel);display:block}
+#stage{width:100%;height:178px;flex:none;border:1px solid var(--edge);background:var(--panel);display:block}
 .stats{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid var(--edge);background:var(--panel);flex:none}
 .stats div{padding:6px 8px;border-right:1px solid var(--edge);min-width:0}
 .stats div:last-child{border-right:0}
