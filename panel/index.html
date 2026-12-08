@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="mark"><span class="hosa">AE</span><span class="daari">MCP</span><span class="demo" id="demoTag" hidden>DEMO</span></div>
+    <div class="pill" id="pill"><i class="led"></i><span id="pillText">OFFLINE</span></div>
+  </header>
+
+  <canvas id="stage"></canvas>
+
+  <section class="stats">
+    <div><small>COMMANDS</small><b id="sCmds">0</b></div>
+    <div><small>LAST</small><b id="sLast">&ndash;</b></div>
+    <div><small>AVG</small><b id="sAvg">&ndash;</b></div>
+    <div><small>ERRORS</small><b id="sErr">0</b></div>
+    <div><small>UPTIME</small><b id="sUp">&ndash;</b></div>
+  </section>
+
+  <section id="log"></section>
+
+  <footer>
+    <label class="sw"><input type="checkbox" id="paused"><span></span> Pause commands</label>
+    <span id="foot">127.0.0.1 &middot; token-secured</span>
+  </footer>
+
+  <script src="ui.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
