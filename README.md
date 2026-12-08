@@ -10,9 +10,16 @@ AI client ──stdio MCP──▶ Node server ──WebSocket 127.0.0.1──�
 ```
 
 <p align="center">
-  <img src="docs/panel.png" alt="AE MCP Bridge panel: AI client, bridge and After Effects nodes with live status lights, signal trace, stats and command log" width="380">
+  <img src="docs/in-after-effects.webp" alt="The AE MCP Bridge panel docked inside After Effects next to the composition viewer, showing live connection lights" width="900">
 </p>
-<p align="center"><sub>The panel, shown in demo mode with simulated traffic.</sub></p>
+<p align="center"><sub>The panel docked in After Effects beside the composition viewer, connected and live.</sub></p>
+
+**It docks straight into the After Effects UI, like any native panel. There is nothing to run: no `File > Scripts > Run Script File`, no script to keep open.** Install it once, open it from the Window menu, and it connects by itself.
+
+<p align="center">
+  <img src="docs/panel.png" alt="Close-up of the panel: AI client, bridge and After Effects nodes with live status lights, signal trace, stats and command log" width="340">
+</p>
+<p align="center"><sub>Close-up of the panel, shown in demo mode with simulated traffic.</sub></p>
 
 Status: **v0.1** works on After Effects 2027 (macOS). Windows paths and a signed ZXP are planned.
 
@@ -32,7 +39,7 @@ This links `panel/` into `~/Library/Application Support/Adobe/CEP/extensions`. U
 for v in 11 12 13 14; do defaults write com.adobe.CSXS.$v PlayerDebugMode 1; done
 ```
 
-**3. Open the panel.** Restart After Effects, then choose **Window ▸ Extensions ▸ AE MCP Bridge**. Dock it somewhere you can see it.
+**3. Open the panel.** Restart After Effects, then choose **Window ▸ Extensions ▸ AE MCP Bridge**. It is a normal dockable panel, so drag it into your workspace and it stays there. There is no script to run.
 
 **4. Connect your AI client.** For Claude Code:
 ```bash
