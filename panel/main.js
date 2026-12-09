@@ -25,6 +25,11 @@
     UI.log(n > 0 ? "AI client attached (" + n + ")" : "no AI client attached", "");
   }
 
+  function conflict(c) {
+    UI.warn("A second AI session" + (c.pid ? " (process " + c.pid + ")" : "") +
+      " tried to connect. Only one session can control After Effects at a time. Close one of them, then reconnect it.");
+  }
+
   function connect() {
     clearTimeout(retry);
     var token = readToken();
@@ -36,7 +41,9 @@
       if (m.type === "ready") {
         UI.boot(); UI.setNode("bridge", "on"); UI.pill("on", "LIVE"); UI.uptime(true);
         UI.log("bridge connected", "rx"); setClients(m.clients || 0);
+        if (m.conflict) conflict(m.conflict);
       } else if (m.type === "clients") setClients(m.n);
+      else if (m.type === "conflict") conflict(m);
       else if (m.type === "eval") run(m);
     };
     ws.onclose = function () { offline("OFFLINE"); UI.log("bridge disconnected", "err"); retry = setTimeout(connect, 2000); };
@@ -71,6 +78,7 @@
     $("demoTag").hidden = false; $("foot").textContent = "simulated traffic";
     var tools = ["create-composition", "setLayerKeyframe", "applyEffect", "setLayerExpression", "importFootage", "addTextLayer", "renderQueue.add", "getLayerInfo"];
     UI.pill("", "OFFLINE");
+    if (location.hash === "#conflict") setTimeout(function () { UI.warn("A second AI session (process 48213) tried to connect. Only one session can control After Effects at a time. Close one of them, then reconnect it."); }, 3000);
     setTimeout(function () { UI.setNode("ae", "on"); UI.log("panel loaded in After Effects", "rx"); }, 500);
     setTimeout(function () { UI.boot(); UI.setNode("bridge", "on"); UI.pill("on", "LIVE"); UI.uptime(true); UI.log("bridge connected", "rx"); }, 1400);
     setTimeout(function () { UI.setNode("ai", "on"); UI.log("AI client attached (1)", ""); }, 2300);

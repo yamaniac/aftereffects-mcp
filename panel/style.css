@@ -34,3 +34,7 @@ footer{display:flex;justify-content:space-between;align-items:center;color:var(-
 .sw input{display:none}.sw span{width:22px;height:12px;border-radius:99px;background:var(--edge);position:relative;transition:background .2s}
 .sw span:after{content:"";position:absolute;left:2px;top:2px;width:8px;height:8px;border-radius:50%;background:var(--txt);transition:transform .2s}
 .sw input:checked+span{background:var(--or)}.sw input:checked+span:after{transform:translateX(10px)}
+#warn{position:relative;flex:none;border:1px solid var(--err);background:#2a0a0a;padding:7px 28px 7px 10px;color:#ffd9d9;font:11px/1.4 Inter,-apple-system,sans-serif;animation:in .35s ease-out}
+#warn[hidden]{display:none}
+#warn b{display:block;color:var(--err);font:10px/1 "JetBrains Mono",Menlo,monospace;letter-spacing:.14em;margin-bottom:4px}
+#warn button{position:absolute;right:6px;top:4px;background:none;border:0;color:var(--sub);font-size:16px;line-height:1;cursor:pointer}

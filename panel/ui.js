@@ -207,5 +207,13 @@
     $("sUp").textContent = (m ? m + "m " : "") + (s % 60) + "s";
   }, 1000);
 
-  window.AEUI = { setNode: setNode, sendChain: sendChain, boot: boot, log: log, pill: pill, stats: stats, uptime: uptime, colors: C };
+  var warnTimer = null;
+  function warn(text) {
+    $("warnText").textContent = text; $("warn").hidden = false;
+    ind.er = 1; log(text, "err");
+    clearTimeout(warnTimer); warnTimer = setTimeout(function () { $("warn").hidden = true; }, 120000);
+  }
+  $("warnX").addEventListener("click", function () { $("warn").hidden = true; });
+
+  window.AEUI = { warn: warn, setNode: setNode, sendChain: sendChain, boot: boot, log: log, pill: pill, stats: stats, uptime: uptime, colors: C };
 })();

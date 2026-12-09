@@ -2,14 +2,17 @@
 // MCP server (stdio). Hosts the localhost bridge hub that the After Effects panel connects to.
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { startBridge } from "./bridge.js";
+import { startBridge, PORT } from "./bridge.js";
 import { PRELUDE, lit } from "./prelude.js";
 import { tools } from "./tools.js";
 
-const bridge = startBridge();
+const bridge = await startBridge();
 const rawEnabled = process.env.AE_MCP_DISABLE_RAW !== "1";
 
-const server = new McpServer({ name: "aftereffects-mcp", version: "0.1.0" });
+const server = new McpServer(
+  { name: "aftereffects-mcp", version: "0.1.0" },
+  bridge.owner ? undefined : { instructions: `NOT CONNECTED. ${bridge.conflictMessage}` },
+);
 
 const text = (obj, isError = false) => ({ content: [{ type: "text", text: typeof obj === "string" ? obj : JSON.stringify(obj, null, 2) }], isError });
 
@@ -48,4 +51,4 @@ transport.onclose = () => { bridge.close(); process.exit(0); };
 process.on("SIGINT", () => { bridge.close(); process.exit(0); });
 process.on("SIGTERM", () => { bridge.close(); process.exit(0); });
 await server.connect(transport);
-console.error(`aftereffects-mcp: ${tools.length} tools, hub on 127.0.0.1:47821`);
+if (bridge.owner) console.error(`aftereffects-mcp: ${tools.length} tools, hub on 127.0.0.1:${PORT}`);

@@ -76,6 +76,10 @@ Start a **new** session after adding it, because clients only load tools at star
 
 A glowing packet travels AI client → Bridge → After Effects for each command and returns with the result. The log lists every command with its time and latency.
 
+**One session at a time.** Only one AI session can control After Effects. If you open a second, its tools
+stay listed but every call returns a clear error naming the session that owns the bridge, and the panel shows a red
+**TWO AI SESSIONS OPEN** banner with the ER light lit. Close one of the sessions and reconnect the other.
+
 **Staying in control**
 - **Undo:** every AI action is a single undo step. Press Cmd+Z to revert it.
 - **Pause commands:** the switch at the bottom of the panel rejects everything until you turn it back off.
@@ -88,7 +92,7 @@ A glowing packet travels AI client → Bridge → After Effects for each command
 |---|---|
 | Panel is missing from Window ▸ Extensions | Run step 2, check `npm run install-panel` printed a link, then restart After Effects fully. |
 | "After Effects panel not connected" | Open the panel (Window ▸ Extensions ▸ AE MCP Bridge). It reconnects by itself within a couple of seconds. |
-| "port 47821 is in use" | Another AI session already runs this server. Only one at a time can hold the bridge. Close the other session. |
+| Tools return "Another AI session is already controlling After Effects" | Only one AI session can use the bridge at a time. Close the other session (or stop the process named in the message), then reconnect this server. The panel also shows a red "Two AI sessions open" banner. |
 | Tools don't appear in the AI client | Start a new session after registering the server, and check the path in the config is absolute. |
 | Panel stuck on "Waiting for bridge" | The server isn't running. Your AI client starts it, so open a session that has `aftereffects` registered. |
 | Wrong font or colour | Fonts must be installed on your machine. Colours are hex like `#ff4d00`. |
@@ -114,7 +118,7 @@ Windows is not supported yet (the session-file path and installer are macOS-only
 | `ae_run_script` | Raw ExtendScript escape hatch. Disable with `AE_MCP_DISABLE_RAW=1` |
 
 ## Develop
-`npm run smoke` runs an end-to-end test against live After Effects. It creates a temporary comp,
+`npm run test:conflict` checks the one-session rule on a private port (no After Effects needed). `npm run smoke` runs an end-to-end test against live After Effects. It creates a temporary comp,
 exercises the tools, and removes everything it created. `npm run spike` is the bare round-trip check.
 The panel shows simulated traffic when `panel/index.html` is opened in a normal browser.
 
